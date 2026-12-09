@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "brand": {
+    "name": "pincemail",
+    "tagline": "",
+    "category": "",
+    "location": "",
+    "phone": "0690 130235",
+    "whatsappPhone": "0690130235",
+    "email": "pincemail.ludovic@gmail.com",
+    "profileImage": ""
+  },
+  "socials": {},
+  "slides": [
+    {
+      "title": "Bienvenue chez pincemail",
+      "ctaText": "Voir la boutique",
+      "redirectUrl": "#section-shop",
+      "image": ""
+    }
+  ],
+  "about": {
+    "text": "Présentez ici votre marque en quelques lignes."
+  },
+  "categories": [],
+  "products": [],
+  "updatedAt": "2026-12-09T16:14:01.528Z"
+}
