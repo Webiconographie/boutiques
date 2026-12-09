@@ -8,21 +8,34 @@
     "phone": "0690 130235",
     "whatsappPhone": "0690130235",
     "email": "pincemail.ludovic@gmail.com",
-    "profileImage": ""
+    "profileImage": "https://lh3.googleusercontent.com/d/1qt8S2YEcLPXW48ChBoRuSmfjY0Mu5IPf"
   },
   "socials": {},
   "slides": [
     {
-      "title": "Bienvenue chez pincemail",
+      "title": "Bienvenue chez webiconographie",
       "ctaText": "Voir la boutique",
       "redirectUrl": "#section-shop",
-      "image": ""
+      "image": "https://lh3.googleusercontent.com/d/1DNcj3b7YjBvOR-LRfq73z4AaXp3XeWgh"
     }
   ],
   "about": {
     "text": "Présentez ici votre marque en quelques lignes."
   },
-  "categories": [],
-  "products": [],
-  "updatedAt": "2026-12-09T16:14:01.528Z"
+  "categories": [
+    "service"
+  ],
+  "products": [
+    {
+      "name": "Kit webiconographie",
+      "category": "service",
+      "badge": "",
+      "createdAt": "2026-12-09",
+      "price": "10€",
+      "shortDesc": "découvrez notre kit gratuit",
+      "fullDesc": "1 audit de marque \n1 guide stratégique\n1 assistant IA dédié",
+      "image": "https://lh3.googleusercontent.com/d/1YmQ6hgsnt5ch3sXhax-jGwyrNVipbiZ_"
+    }
+  ],
+  "updatedAt": "2026-12-09T16:51:00.914Z"
 }
