@@ -2908,7 +2908,17 @@ function toEmbed(input) {
       var storeKey = "shopPreview_" + previewMatch[1];
       window.addEventListener("message", function(ev) {
         if (ev.data && ev.data.type === "shop-preview" && ev.data.data) {
-          try { sessionStorage.setItem(storeKey, JSON.stringify(ev.data.data)); } catch (e) {}
+          var incoming = JSON.stringify(ev.data.data), current = null;
+          try { current = sessionStorage.getItem(storeKey); } catch (e) {}
+          var sameData = function(a, b) {
+            try { var x = JSON.parse(a), y = JSON.parse(b); x.updatedAt = ""; y.updatedAt = ""; return JSON.stringify(x) === JSON.stringify(y); } catch (e) { return false; }
+          };
+          /* Données identiques (hors date) : pas de rechargement, ce qui évite une boucle et le scintillement. */
+          if (current && sameData(current, incoming)) {
+            setTimeout(function() { window.parent.postMessage({ type: "shop-preview-ready" }, "*"); }, 1000);
+            return;
+          }
+          try { sessionStorage.setItem(storeKey, incoming); } catch (e) {}
           window.location.reload();
         }
       });
