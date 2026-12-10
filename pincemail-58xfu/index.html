@@ -1729,7 +1729,7 @@
         { name: "LinkedIn", bg: "#0A66C2", url: "#linkedin", svg: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>' },
         { name: "TikTok", bg: "#111111", url: "#tiktok", svg: '<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
         { name: "YouTube", bg: "#FF0000", url: "#youtube", svg: '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>' },
-        { name: "Pinterest", bg: "#BD081C", url: "#pinterest", svg: '<circle cx="12" cy="12" r="10"/><path d="M8 20l4-9"/><path d="M10.7 14c.437 1.263 1.43 2 2.55 2c2.071 0 3.75-1.554 3.75-4a5 5 0 1 0-9.7 1.7"/>' }
+        { name: "X", bg: "#000000", url: "#x", svg: '<path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/>' }
       ]
     };
 
@@ -2027,6 +2027,12 @@
 
       applyAmbientBackdrop(0);
 
+      var multiSlide = slides.length > 1;
+      ["sliderPrev", "sliderNext", "coverDots"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) { el.style.display = multiSlide ? "" : "none"; }
+      });
+
       function goToSlide(index) {
         APP_STATE.activeSlide = (index + slides.length) % slides.length;
         track.style.transform = "translateX(-" + (APP_STATE.activeSlide * 100) + "%)";
@@ -2042,7 +2048,8 @@
         if (e.target.dataset.slide !== undefined) goToSlide(Number(e.target.dataset.slide));
       });
 
-      setInterval(function() { goToSlide(APP_STATE.activeSlide + 1); }, 6500);
+      if (window.__coverTimer) { clearInterval(window.__coverTimer); window.__coverTimer = null; }
+      if (multiSlide) { window.__coverTimer = setInterval(function() { goToSlide(APP_STATE.activeSlide + 1); }, 6500); }
 
       document.getElementById("shareBtn").addEventListener("click", function() { shareCurrentPage(); });
 
