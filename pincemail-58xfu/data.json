@@ -8,7 +8,9 @@
     "phone": "0690 130235",
     "whatsappPhone": "590690130235",
     "email": "pincemail.ludovic@gmail.com",
-    "profileImage": "https://lh3.googleusercontent.com/d/1qt8S2YEcLPXW48ChBoRuSmfjY0Mu5IPf"
+    "website": "https://webiconographie.com/",
+    "profileImage": "https://lh3.googleusercontent.com/d/1qt8S2YEcLPXW48ChBoRuSmfjY0Mu5IPf",
+    "profileLink": ""
   },
   "socials": {},
   "slides": [
@@ -56,7 +58,15 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-10T01:28:57.090Z",
+  "whatsapp": {
+    "orderEnabled": true,
+    "orderLabel": "En savoir plus sur WhatsApp",
+    "orderIntro": "Bonjour, je souhaite commander ce produit :"
+  },
+  "reviews": {
+    "url": "https://www.google.com/maps/place/Webiconographie/@16.2644652,-61.5085375,1052m/data=!3m1!1e3!4m18!1m9!3m8!1s0x8c13489bbbe530ef:0x249f17f4e012699f!2sWebiconographie!8m2!3d16.2644601!4d-61.5059626!9m1!1b1!16s%2Fg%2F11cs5tx3_f!3m7!1s0x8c13489bbbe530ef:0x249f17f4e012699f!8m2!3d16.2644601!4d-61.5059626!9m1!1b1!16s%2Fg%2F11cs5tx3_f?entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D"
+  },
+  "updatedAt": "2026-12-10T17:22:00.825Z",
   "contents": [
     {
       "title": "TikTok",
