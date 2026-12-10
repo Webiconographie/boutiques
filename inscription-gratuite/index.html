@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Obtenez votre boutique gratuite — Webiconographie</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #ffffff; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1c1e21; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .form-root { padding: 8px 4px 12px; }
+
+    /* Formulaire Google : pleine largeur, hauteur réglée pour éviter une seconde barre de défilement */
+    .gform { display: block; width: 100%; height: 880px; border: 0; }
+    @media (max-width: 480px) { .gform { height: 960px; } }
+
+    .gform-help { margin-top: 10px; text-align: center; font-size: 0.8rem; color: #767c84; }
+    .gform-help a { color: #1b4332; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="form-root" id="form-root">
+    <!-- ===== FORMULAIRE D'INSCRIPTION (Google Forms) ===== -->
+    <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSeDleGr9B8-r9l2gD0WP-O26wCjCAfIXT1f14CMmU9z0gaV9Q/viewform?embedded=true" title="Formulaire d'inscription — boutique gratuite">Chargement…</iframe>
+    <p class="gform-help">Le formulaire ne s'affiche pas ? <a href="https://docs.google.com/forms/d/e/1FAIpQLSeDleGr9B8-r9l2gD0WP-O26wCjCAfIXT1f14CMmU9z0gaV9Q/viewform" target="_blank" rel="noopener noreferrer">Ouvrez-le dans un nouvel onglet</a></p>
+    <!-- ===== FIN DU FORMULAIRE ===== -->
+  </div>
+
+  <script>
+    /* Indique sa hauteur à la boutique qui l'affiche, pour que la fenêtre s'adapte au formulaire. */
+    (function () {
+      var last = 0;
+      function send() {
+        var root = document.getElementById("form-root");
+        var h = Math.ceil(root.getBoundingClientRect().height);
+        if (h && h !== last) {
+          last = h;
+          try { window.parent.postMessage({ type: "webico-form-height", height: h }, "*"); } catch (e) {}
+        }
+      }
+      if (window.ResizeObserver) { new ResizeObserver(send).observe(document.getElementById("form-root")); }
+      window.addEventListener("resize", send);
+      window.addEventListener("load", send);
+      send();
+    })();
+  </script>
+</body>
+</html>
