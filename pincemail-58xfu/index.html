@@ -1047,9 +1047,18 @@
 
     .product-price { font-weight: 700; font-size: 1.08rem; color: var(--brand-primary); }
     .product-price-row { flex-wrap: wrap; gap: 4px 14px; }
-    .product-qty { font-size: 0.86rem; color: var(--text-secondary); }
-    .product-qty b, .wc-single-qty b { color: var(--text-main); }
-    .wc-single-qty { margin: -6px 0 16px; font-size: 0.95rem; color: var(--text-secondary); }
+    /* Sélecteur de quantité (− 1 +) choisi par le client */
+    .qty-picker { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+    .qty-picker--card { justify-content: center; }
+    .qty-placeholder { height: 38px; visibility: hidden; }
+    .qty-label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+    .qty-control { display: inline-flex; align-items: center; border: 1px solid var(--border-light); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-surface); }
+    .qty-btn { width: 36px; height: 36px; border: 0; background: transparent; font-size: 1.15rem; font-weight: 600; line-height: 1; color: var(--text-main); cursor: pointer; }
+    .qty-btn:hover:not(:disabled) { background: var(--bg-canvas); }
+    .qty-btn:disabled { opacity: 0.35; cursor: default; }
+    .qty-input { width: 46px; height: 36px; border: 0; border-left: 1px solid var(--border-light); border-right: 1px solid var(--border-light); border-radius: 0; text-align: center; font: inherit; font-size: 0.95rem; font-weight: 700; color: var(--text-main); background: transparent; -moz-appearance: textfield; appearance: textfield; }
+    .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .qty-input:focus { outline: 2px solid var(--brand-primary); outline-offset: -2px; }
 
     .product-actions-stack {
       display: flex;
@@ -1915,6 +1924,67 @@
       return "https://wa.me/" + getMainWhatsAppDigits();
     }
 
+    /* Quantité choisie par le client (sélecteur − 1 +), commune à la carte et à la fiche du produit */
+    var QTY_STATE = {};
+    function getProductById(id) {
+      return (SITE_CONFIG.products || []).filter(function(p) { return p.id === id; })[0] || null;
+    }
+    function getChosenQty(prod) {
+      if (!prod || !prod.qtyEnabled) return 1;
+      return Math.min(prod.qtyMax, Math.max(1, QTY_STATE[prod.id] || 1));
+    }
+    function qtyPickerHTML(prod, onCard) {
+      if (!SITE_CONFIG.whatsapp.orderEnabled) return "";
+      if (!prod.qtyEnabled) {
+        /* Carte sans sélecteur : espace vide de même hauteur pour garder les prix alignés avec les cartes voisines */
+        var anyPicker = (SITE_CONFIG.products || []).some(function(p) { return p.qtyEnabled; });
+        return onCard && anyPicker ? '<div class="qty-picker qty-placeholder" aria-hidden="true"></div>' : "";
+      }
+      var q = getChosenQty(prod);
+      return '<div class="qty-picker' + (onCard ? ' qty-picker--card' : '') + '" data-qty-for="' + prod.id + '">' +
+        '<span class="qty-label">Quantité</span>' +
+        '<div class="qty-control">' +
+          '<button type="button" class="qty-btn" data-qty-step="-1" aria-label="Diminuer la quantité"' + (q <= 1 ? ' disabled' : '') + '>−</button>' +
+          '<input type="number" class="qty-input" min="1" max="' + prod.qtyMax + '" step="1" inputmode="numeric" value="' + q + '" aria-label="Quantité : ' + escapeHTML(prod.name) + '" />' +
+          '<button type="button" class="qty-btn" data-qty-step="1" aria-label="Augmenter la quantité"' + (q >= prod.qtyMax ? ' disabled' : '') + '>+</button>' +
+        '</div>' +
+      '</div>';
+    }
+    function setChosenQty(id, value, keepInput) {
+      var prod = getProductById(id);
+      if (!prod) return;
+      var q = Math.min(prod.qtyMax, Math.max(1, Math.round(Number(value)) || 1));
+      QTY_STATE[id] = q;
+      document.querySelectorAll('[data-qty-for="' + id + '"]').forEach(function(box) {
+        var input = box.querySelector(".qty-input");
+        if (input && !(keepInput && input === document.activeElement)) input.value = q;
+        box.querySelector('[data-qty-step="-1"]').disabled = q <= 1;
+        box.querySelector('[data-qty-step="1"]').disabled = q >= prod.qtyMax;
+      });
+      document.querySelectorAll('[data-order-for="' + id + '"]').forEach(function(a) { a.href = buildProductWhatsAppOrderUrl(prod); });
+    }
+    document.addEventListener("click", function(e) {
+      var step = e.target.closest ? e.target.closest("[data-qty-step]") : null;
+      if (step) {
+        var id = Number(step.closest("[data-qty-for]").getAttribute("data-qty-for"));
+        setChosenQty(id, getChosenQty(getProductById(id)) + Number(step.getAttribute("data-qty-step")));
+        return;
+      }
+      var order = e.target.closest ? e.target.closest("[data-order-for]") : null;
+      if (order) {
+        var prod = getProductById(Number(order.getAttribute("data-order-for")));
+        if (prod) order.href = buildProductWhatsAppOrderUrl(prod);
+      }
+    });
+    document.addEventListener("input", function(e) {
+      if (!e.target.classList || !e.target.classList.contains("qty-input")) return;
+      if (/^\d+$/.test(e.target.value)) setChosenQty(Number(e.target.closest("[data-qty-for]").getAttribute("data-qty-for")), e.target.value, true);
+    });
+    document.addEventListener("change", function(e) {
+      if (!e.target.classList || !e.target.classList.contains("qty-input")) return;
+      setChosenQty(Number(e.target.closest("[data-qty-for]").getAttribute("data-qty-for")), e.target.value);
+    });
+
     /* 1. Lien "Commander sur WhatsApp" -> ouvre la conversation directe vers le compte téléphonique principal de la marque */
     function buildProductWhatsAppOrderUrl(prod) {
       var phoneDigits = getMainWhatsAppDigits();
@@ -1926,8 +1996,12 @@
         "• *Catégorie :* " + prod.category,
         "• *Tarif :* " + formatPrice(prod.price)
       ];
-      if (prod.showQty) {
-        lines.push("• *Quantité :* *" + prod.qty + "*");
+      if (prod.qtyEnabled) {
+        var chosenQty = getChosenQty(prod);
+        lines.push("• *Quantité :* *" + chosenQty + "*");
+        if (typeof prod.price === "number") {
+          lines.push("• *Total :* *" + formatPrice(Math.round(prod.price * chosenQty * 100) / 100) + "*");
+        }
       }
       if (prod.sku && String(prod.sku).trim() !== "") {
         lines.push("• *Réf. :* " + String(prod.sku).trim());
@@ -2451,10 +2525,10 @@
                   '<p class="product-short-desc">' + escapeHTML(prod.shortDesc) + '</p>' +
                   '<div class="product-price-row">' +
                     '<span class="product-price">' + formatPrice(prod.price) + '</span>' +
-                    (prod.showQty ? '<span class="product-qty">Quantité : <b>' + prod.qty + '</b></span>' : '') +
                   '</div>' +
+                  qtyPickerHTML(prod, true) +
                   '<div class="product-actions-stack">' +
-                    (SITE_CONFIG.whatsapp.orderEnabled ? '<a href="' + escapeHTML(waOrderHref) + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:42px;">' +
+                    (SITE_CONFIG.whatsapp.orderEnabled ? '<a href="' + escapeHTML(waOrderHref) + '" data-order-for="' + prod.id + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:42px;">' +
                       '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.477 1.332 4.992L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.914 9.914 0 0 0 19.08 4.92 9.914 9.914 0 0 0 12.031 2zm5.822 14.129c-.246.695-1.434 1.328-1.992 1.414-.512.078-1.156.113-1.867-.113-.434-.137-.988-.32-1.703-.629-2.996-1.293-4.953-4.316-5.102-4.516-.148-.199-1.219-1.621-1.219-3.094 0-1.473.77-2.195 1.043-2.496.273-.301.598-.375.797-.375.199 0 .398.004.574.012.184.008.43-.07.672.512.246.598.844 2.062.918 2.211.074.148.125.324.023.523-.098.199-.148.324-.297.496-.148.176-.312.391-.445.523-.148.148-.305.309-.133.605.176.301.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.414 1.488.301.148.477.125.652-.074.176-.199.746-.871.945-1.172.199-.301.398-.25.672-.148.273.098 1.742.82 2.043.969.301.148.5.223.574.348.074.125.074.723-.172 1.418z"/></svg>' +
                       '<span>' + escapeHTML(SITE_CONFIG.whatsapp.orderLabel || "Commander sur WhatsApp") + '</span>' +
                     '</a>' : '') +
@@ -2628,10 +2702,10 @@
             '<div>' +
               '<h2 class="wc-product-title">' + escapeHTML(product.name) + '</h2>' +
               '<div class="wc-single-price">' + formatPrice(product.price) + '</div>' +
-              (product.showQty ? '<div class="wc-single-qty">Quantité : <b>' + product.qty + '</b></div>' : '') +
               '<div class="wc-full-description">' + escapeHTML(product.fullDesc) + '</div>' +
+              qtyPickerHTML(product, false) +
               '<div class="product-actions-stack">' +
-                (SITE_CONFIG.whatsapp.orderEnabled ? '<a href="' + escapeHTML(waOrderHref) + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:46px; font-size:0.95rem;">' +
+                (SITE_CONFIG.whatsapp.orderEnabled ? '<a href="' + escapeHTML(waOrderHref) + '" data-order-for="' + product.id + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:46px; font-size:0.95rem;">' +
                   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.477 1.332 4.992L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.914 9.914 0 0 0 19.08 4.92 9.914 9.914 0 0 0 12.031 2zm5.822 14.129c-.246.695-1.434 1.328-1.992 1.414-.512.078-1.156.113-1.867-.113-.434-.137-.988-.32-1.703-.629-2.996-1.293-4.953-4.316-5.102-4.516-.148-.199-1.219-1.621-1.219-3.094 0-1.473.77-2.195 1.043-2.496.273-.301.598-.375.797-.375.199 0 .398.004.574.012.184.008.43-.07.672.512.246.598.844 2.062.918 2.211.074.148.125.324.023.523-.098.199-.148.324-.297.496-.148.176-.312.391-.445.523-.148.148-.305.309-.133.605.176.301.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.414 1.488.301.148.477.125.652-.074.176-.199.746-.871.945-1.172.199-.301.398-.25.672-.148.273.098 1.742.82 2.043.969.301.148.5.223.574.348.074.125.074.723-.172 1.418z"/></svg>' +
                   '<span>' + escapeHTML(SITE_CONFIG.whatsapp.orderLabel || "Commander sur WhatsApp") + '</span>' +
                 '</a>' : '') +
@@ -2870,7 +2944,7 @@ function toEmbed(input) {
         var date = /^\d{4}-\d{2}-\d{2}$/.test(String(p.createdAt || "")) ? p.createdAt : new Date(2026, 0, 1 + i).toISOString().slice(0, 10);
         var category = cleanText(p.category, 40);
         var qtyRaw = String(p.qty == null ? "" : p.qty).trim();
-        var qty = /^\d{1,5}$/.test(qtyRaw) ? String(Number(qtyRaw)) : "";
+        var qtyMax = /^\d{1,5}$/.test(qtyRaw) && Number(qtyRaw) >= 1 ? Number(qtyRaw) : 99;
         return {
           id: 101 + i,
           createdAt: date,
@@ -2885,9 +2959,9 @@ function toEmbed(input) {
           fullDesc: cleanText(p.fullDesc, 3000) || short,
           uid: /^[a-z0-9]{1,16}$/i.test(String(p.uid || "")) ? String(p.uid) : "",
           related: (Array.isArray(p.related) ? p.related : []).map(String).filter(function(u) { return /^[a-z0-9]{1,16}$/i.test(u); }).slice(0, 4),
-          /* Quantité indiquée par le commerçant : affichée et envoyée seulement si la case est cochée */
-          qty: qty,
-          showQty: qty !== "" && p.qtyVisible !== false
+          /* Case « Laisser le client choisir la quantité » (cochée par défaut) et quantité maximum (vide = 99) */
+          qtyEnabled: p.qtyVisible !== false,
+          qtyMax: qtyMax
         };
       });
       SITE_CONFIG.products = products;
