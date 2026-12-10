@@ -41,7 +41,9 @@
       "uid": "p1",
       "related": [
         "ru8gqg6yw"
-      ]
+      ],
+      "qty": "",
+      "qtyVisible": true
     },
     {
       "name": "Assistant IA",
@@ -55,7 +57,9 @@
       "uid": "ru8gqg6yw",
       "related": [
         "p1"
-      ]
+      ],
+      "qty": "",
+      "qtyVisible": true
     }
   ],
   "whatsapp": {
@@ -70,7 +74,7 @@
     "url": "https://docs.google.com/forms/d/e/1FAIpQLSe94YTsIOsoye-ibkV-ErrTKxSinFBLUYwEbNvOmWKJKjNkpw/viewform?embedded=true",
     "height": 553
   },
-  "updatedAt": "2026-12-10T19:10:14.533Z",
+  "updatedAt": "2026-12-10T20:50:18.574Z",
   "contents": [
     {
       "title": "TikTok",
