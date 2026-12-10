@@ -1001,6 +1001,18 @@
       padding: 28px 24px;
     }
 
+    /* Bloc « Vous aimerez aussi » */
+    .related-products { margin-top: 18px; background: var(--bg-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 22px 24px; }
+    .related-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 14px; }
+    .related-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .related-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 8px 8px 10px; background: var(--bg-surface); transition: box-shadow .2s, transform .2s; }
+    .related-card:hover { box-shadow: var(--shadow-elevated); transform: translateY(-2px); }
+    .related-img { display: block; aspect-ratio: 1 / 1; border-radius: var(--radius-sm); overflow: hidden; background: #e5e7eb; }
+    .related-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .related-name { font-weight: 600; font-size: .9rem; line-height: 1.3; color: var(--text-main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .related-price { font-weight: 700; font-size: .92rem; color: var(--brand-primary); }
+    @media (max-width: 680px) { .related-products { padding: 18px 14px; } .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
     .wc-product-layout {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
@@ -2048,8 +2060,21 @@
         if (e.target.dataset.slide !== undefined) goToSlide(Number(e.target.dataset.slide));
       });
 
-      if (window.__coverTimer) { clearInterval(window.__coverTimer); window.__coverTimer = null; }
-      if (multiSlide) { window.__coverTimer = setInterval(function() { goToSlide(APP_STATE.activeSlide + 1); }, 6500); }
+      var coverPaused = false;
+      function startCoverTimer() {
+        if (window.__coverTimer) { clearInterval(window.__coverTimer); window.__coverTimer = null; }
+        if (multiSlide && !coverPaused) { window.__coverTimer = setInterval(function() { goToSlide(APP_STATE.activeSlide + 1); }, 6500); }
+      }
+      var coverEl = document.getElementById("coverSlider");
+      if (multiSlide && coverEl && window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+        var pauseCover = function() { coverPaused = true; startCoverTimer(); };
+        var resumeCover = function() { coverPaused = false; startCoverTimer(); };
+        coverEl.addEventListener("mouseenter", pauseCover);
+        coverEl.addEventListener("mouseleave", resumeCover);
+        coverEl.addEventListener("focusin", pauseCover);
+        coverEl.addEventListener("focusout", function(e) { if (!coverEl.contains(e.relatedTarget) && !coverEl.matches(":hover")) { resumeCover(); } });
+      }
+      startCoverTimer();
 
       document.getElementById("shareBtn").addEventListener("click", function() { shareCurrentPage(); });
 
@@ -2430,12 +2455,47 @@
             '</div>' +
           '</div>' +
         '</div>' +
+        buildRelatedProductsHTML(product) +
       '</div>';
+    }
+
+    /* Produits associés : choix de la marque (dans les deux sens), sinon même catégorie. 4 maximum. */
+    function getRelatedProducts(product) {
+      var all = SITE_CONFIG.products, picked = [], seen = {}, byUid = {};
+      all.forEach(function(p) { if (p.uid) { byUid[p.uid] = p; } });
+      seen[product.id] = true;
+      function add(p) { if (p && !seen[p.id] && picked.length < 4) { seen[p.id] = true; picked.push(p); } }
+      (product.related || []).forEach(function(u) { add(byUid[u]); });
+      if (product.uid) { all.forEach(function(p) { if ((p.related || []).indexOf(product.uid) !== -1) { add(p); } }); }
+      if (!picked.length) { all.forEach(function(p) { if (p.category === product.category) { add(p); } }); }
+      return picked;
+    }
+
+    function buildRelatedProductsHTML(product) {
+      var items = getRelatedProducts(product);
+      if (!items.length) { return ""; }
+      return '<section class="related-products" aria-label="Vous aimerez aussi">' +
+        '<h3 class="related-title">Vous aimerez aussi</h3>' +
+        '<div class="related-grid">' + items.map(function(p) {
+          return '<a class="related-card" href="#produit-' + p.id + '" data-related-product="' + p.id + '">' +
+            '<span class="related-img"><img src="' + p.image + '" alt="' + escapeHTML(p.name) + '" loading="lazy" onerror="this.src=\'' + PLACEHOLDER_SQUARE + '\'" /></span>' +
+            '<span class="related-name">' + escapeHTML(p.name) + '</span>' +
+            '<span class="related-price">' + escapeHTML(formatPrice(p.price)) + '</span>' +
+          '</a>';
+        }).join("") + '</div>' +
+      '</section>';
     }
 
     function bindSingleProductEvents() {
       var product = SITE_CONFIG.products.filter(function(p) { return p.id === APP_STATE.selectedProductId; })[0] || SITE_CONFIG.products[0];
       document.getElementById("closeProductViewBtn").addEventListener("click", closeSubView);
+      document.querySelectorAll("[data-related-product]").forEach(function(el) {
+        el.addEventListener("click", function(e) {
+          e.preventDefault();
+          APP_STATE.selectedProductId = Number(el.getAttribute("data-related-product"));
+          switchView("product");
+        });
+      });
       document.getElementById("copyProductLinkBtn").addEventListener("click", function() {
         copyTextToClipboard(getProductUrl(product.id), "Lien de la fiche produit copié dans le presse-papiers !");
       });
@@ -2615,7 +2675,9 @@ function toEmbed(input) {
           price: price,
           rating: 5.0,
           image: cleanImageUrl(p.image) || PLACEHOLDER_SQUARE,
-          fullDesc: cleanText(p.fullDesc, 3000) || short
+          fullDesc: cleanText(p.fullDesc, 3000) || short,
+          uid: /^[a-z0-9]{1,16}$/i.test(String(p.uid || "")) ? String(p.uid) : "",
+          related: (Array.isArray(p.related) ? p.related : []).map(String).filter(function(u) { return /^[a-z0-9]{1,16}$/i.test(u); }).slice(0, 4)
         };
       });
       SITE_CONFIG.products = products;
