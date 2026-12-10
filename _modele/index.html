@@ -608,6 +608,49 @@
       transform: translateY(-1px);
     }
 
+    /* Bouton « Obtenez le même site gratuit » : ligne pleine largeur sous le menu sur mobile, et dans le pied de page */
+    .free-site-bar { display: none; }
+    .btn-free-site {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill);
+      background-color: #fdf8e8; border: 1.5px solid #D6AE06; color: #7c5e10;
+      font-weight: 700; font-size: 0.9rem; transition: all 0.2s;
+    }
+    .btn-free-site:hover { background-color: #D6AE06; color: #111111; }
+
+    /* Fenêtre d'inscription */
+    .fs-modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .fs-modal[hidden] { display: none; }
+    .fs-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .fs-panel { position: relative; width: min(560px, 100%); max-height: min(92vh, 880px); display: flex; flex-direction: column; background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); overflow: hidden; animation: fadeSlideIn 0.2s ease-out; }
+    .fs-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--border-light); }
+    .fs-head > div { flex: 1; min-width: 0; }
+    .fs-head h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .fs-head p { font-size: 0.86rem; color: var(--text-secondary); margin-top: 4px; }
+    .fs-close { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-canvas); color: var(--text-main); font-size: 1rem; flex-shrink: 0; }
+    .fs-close:hover { background: var(--border-light); }
+    .fs-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg-surface); }
+    .fs-body iframe { display: block; width: 100%; height: 560px; border: 0; background: #ffffff; }
+    .fs-foot { padding: 12px 20px 16px; border-top: 1px solid var(--border-light); }
+    .fs-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; border-radius: var(--radius-pill); border: 1.5px solid var(--brand-primary); color: var(--brand-primary); font-weight: 700; font-size: 0.9rem; transition: all 0.2s; }
+    .fs-more:hover { background: var(--brand-primary); color: #ffffff; }
+    body.fs-open { overflow: hidden; }
+    @media (max-width: 600px) {
+      .fs-modal { padding: 0; align-items: flex-end; }
+      .fs-panel { width: 100%; height: 94vh; max-height: 94vh; height: 94dvh; max-height: 94dvh; border-radius: 18px 18px 0 0; }
+      .fs-head { padding: 16px 16px 12px; }
+      .fs-head h2 { font-size: 1.15rem; }
+      .fs-foot { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+    }
+
+    /* Site web (mini bouton sous l'e-mail) et lien sur la photo de profil */
+    .brand-detail-break { flex-basis: 100%; height: 0; }
+    .brand-website-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: var(--radius-pill); border: 1.5px solid var(--brand-primary); color: var(--brand-primary); background: var(--bg-surface); font-weight: 600; font-size: 0.76rem; transition: background 0.2s, color 0.2s; }
+    .brand-website-btn:hover { background: var(--brand-primary); color: #ffffff; }
+    .profile-avatar-link { display: block; flex-shrink: 0; border-radius: 50%; }
+    .profile-avatar-link .profile-avatar-wrap { transition: box-shadow 0.2s, transform 0.2s; }
+    .profile-avatar-link:hover .profile-avatar-wrap { box-shadow: 0 0 0 3px var(--brand-primary), 0 3px 12px rgba(0, 0, 0, 0.14); transform: scale(1.02); }
+
     /* ==========================================================================
        BANNIÈRE PUBLICITAIRE AVANT PIED DE PAGE
        ========================================================================== */
@@ -656,17 +699,15 @@
       pointer-events: none;
     }
 
-    @media (max-width: 480px) {
-      .nav-pro-btn {
-        padding: 0 9px;
-        font-size: 0.78rem;
+    @media (max-width: 768px) {
+      .nav-pro-btn { display: none; }
+      .free-site-bar {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: calc(100% - 28px); height: 38px; margin: 0 14px 8px;
+        border-radius: var(--radius-sm); background-color: #fdf8e8; border: 1.5px solid #D6AE06;
+        color: #7c5e10; font-weight: 700; font-size: 0.86rem;
       }
-      .nav-pro-label-full {
-        display: none;
-      }
-      .nav-pro-label-short {
-        display: inline !important;
-      }
+      .free-site-bar:active { background-color: #D6AE06; color: #111111; }
     }
 
     /* ==========================================================================
@@ -1504,11 +1545,10 @@
 
       <!-- Rubrique Version Pro & Contenus (réseaux sociaux) -->
       <div class="nav-right-actions">
-        <a id="navProBtn" href="https://webiconographie.shop/prod/karaib-botanica-boutique-mvp.html" target="_blank" rel="noopener noreferrer" class="nav-pro-btn" title="Découvrir la version Pro complète avec panier et paiement en ligne">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-          <span class="nav-pro-label-full">Voir la version Pro</span>
-          <span class="nav-pro-label-short" style="display:none;">Pro</span>
-        </a>
+        <button type="button" id="navProBtn" class="nav-pro-btn" data-free-site title="Créez gratuitement votre propre boutique en ligne">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+          <span class="nav-pro-label-full">Obtenez le même site gratuit</span>
+        </button>
 
         <button type="button" class="nav-icon-btn" id="openContentsBtn" title="Découvrir nos contenus réseaux sociaux">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1519,6 +1559,7 @@
         </button>
       </div>
     </div>
+    <button type="button" class="free-site-bar" data-free-site><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Obtenez le même site gratuit</span></button>
   </nav>
 
   <!-- ========================================================================
@@ -1547,6 +1588,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.477 1.332 4.992L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.914 9.914 0 0 0 19.08 4.92 9.914 9.914 0 0 0 12.031 2zm5.822 14.129c-.246.695-1.434 1.328-1.992 1.414-.512.078-1.156.113-1.867-.113-.434-.137-.988-.32-1.703-.629-2.996-1.293-4.953-4.316-5.102-4.516-.148-.199-1.219-1.621-1.219-3.094 0-1.473.77-2.195 1.043-2.496.273-.301.598-.375.797-.375.199 0 .398.004.574.012.184.008.43-.07.672.512.246.598.844 2.062.918 2.211.074.148.125.324.023.523-.098.199-.148.324-.297.496-.148.176-.312.391-.445.523-.148.148-.305.309-.133.605.176.301.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.414 1.488.301.148.477.125.652-.074.176-.199.746-.871.945-1.172.199-.301.398-.25.672-.148.273.098 1.742.82 2.043.969.301.148.5.223.574.348.074.125.074.723-.172 1.418z"/></svg>
           <span>WhatsApp</span>
         </a>
+        <button type="button" class="btn-free-site" data-free-site><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Obtenez le même site gratuit</span></button>
       </div>
 
       <div class="social-circles" id="footerSocials"></div>
@@ -1562,6 +1604,22 @@
       </p>
     </div>
   </footer>
+
+  <!-- Fenêtre « Obtenez le même site gratuit » : le formulaire est une page unique, partagée par toutes les boutiques -->
+  <div class="fs-modal" id="freeSiteModal" hidden>
+    <div class="fs-backdrop" data-fs-close></div>
+    <div class="fs-panel" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+      <div class="fs-head">
+        <div>
+          <h2 id="fsTitle">Obtenez le même site gratuit</h2>
+          <p>Votre boutique en ligne avec commandes WhatsApp, prête en quelques minutes.</p>
+        </div>
+        <button type="button" class="fs-close" data-fs-close aria-label="Fermer">✕</button>
+      </div>
+      <div class="fs-body"><iframe id="freeSiteFrame" title="Formulaire d'inscription"></iframe></div>
+      <div class="fs-foot"><a class="fs-more" id="freeSiteMoreLink" href="#" target="_blank" rel="noopener noreferrer">En savoir plus sur la version gratuite</a></div>
+    </div>
+  </div>
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -1786,6 +1844,47 @@
       return "590690130235";
     }
 
+    /* Formulaire d'inscription : une seule page, partagée par toutes les boutiques (mise à jour en un seul endroit). */
+    var FREE_SITE = {
+      formUrl: "https://webiconographie.github.io/boutiques/inscription-gratuite/",
+      infoUrl: "#"
+    };
+    if (/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) { FREE_SITE.formUrl = window.location.origin + "/inscription-gratuite/"; }
+
+    function openFreeSiteModal() {
+      var modal = document.getElementById("freeSiteModal");
+      if (!modal) { return; }
+      var frame = document.getElementById("freeSiteFrame");
+      if (frame && !frame.getAttribute("src")) { frame.setAttribute("src", FREE_SITE.formUrl); }
+      modal.hidden = false;
+      document.body.classList.add("fs-open");
+      var closeBtn = modal.querySelector(".fs-close");
+      if (closeBtn) { closeBtn.focus(); }
+    }
+
+    function closeFreeSiteModal() {
+      var modal = document.getElementById("freeSiteModal");
+      if (!modal || modal.hidden) { return false; }
+      modal.hidden = true;
+      document.body.classList.remove("fs-open");
+      return true;
+    }
+
+    /* La page du formulaire indique sa hauteur : la fenêtre s'adapte, sans double barre de défilement. */
+    window.addEventListener("message", function(ev) {
+      var d = ev.data;
+      if (!d || d.type !== "webico-form-height") { return; }
+      var origin = ""; try { origin = new URL(FREE_SITE.formUrl).origin; } catch (e) {}
+      if (ev.origin !== origin) { return; }
+      var frame = document.getElementById("freeSiteFrame");
+      var h = Number(d.height);
+      if (frame && h > 120) { frame.style.height = Math.min(Math.ceil(h), 4000) + "px"; }
+    });
+
+    function siteLabel(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return "Site web"; }
+    }
+
     function getMainWhatsAppAccountUrl() {
       return "https://wa.me/" + getMainWhatsAppDigits();
     }
@@ -1795,7 +1894,7 @@
       var phoneDigits = getMainWhatsAppDigits();
       var productUrl = getProductUrl(prod.id);
       var lines = [
-        "Bonjour, je souhaite commander ce produit :",
+        (SITE_CONFIG.whatsapp.orderIntro || "Bonjour, je souhaite commander ce produit :"),
         "",
         "🛍️ *" + prod.name + "*",
         "• *Catégorie :* " + prod.category,
@@ -1979,15 +2078,31 @@
         '<span class="brand-detail-item">🏷️ ' + escapeHTML(brand.category) + '</span>' +
         '<span class="brand-detail-item">📍 ' + escapeHTML(brand.location) + '</span>' +
         '<a href="tel:' + escapeHTML(brand.phone.replace(/\s+/g, '')) + '" class="brand-detail-item">📞 ' + escapeHTML(brand.phone) + '</a>' +
-        '<a href="mailto:' + escapeHTML(brand.email) + '" class="brand-detail-item">✉️ ' + escapeHTML(brand.email) + '</a>';
+        '<a href="mailto:' + escapeHTML(brand.email) + '" class="brand-detail-item">✉️ ' + escapeHTML(brand.email) + '</a>' +
+        (brand.website ? '<span class="brand-detail-break"></span><a href="' + escapeHTML(brand.website) + '" target="_blank" rel="noopener noreferrer" class="brand-website-btn">🌐 ' + escapeHTML(siteLabel(brand.website)) + ' ↗</a>' : '');
+
+      var avatarWrap = brandAvatar.parentElement;
+      if (brand.profileLink && avatarWrap && avatarWrap.parentElement.tagName !== "A") {
+        var avatarLink = document.createElement("a");
+        avatarLink.className = "profile-avatar-link";
+        avatarLink.href = brand.profileLink;
+        avatarLink.target = "_blank";
+        avatarLink.rel = "noopener noreferrer";
+        avatarLink.title = "En savoir plus sur " + brand.name;
+        avatarWrap.parentElement.insertBefore(avatarLink, avatarWrap);
+        avatarLink.appendChild(avatarWrap);
+      }
 
       var mainWaUrl = getMainWhatsAppAccountUrl();
       document.getElementById("headerWhatsappBtn").href = mainWaUrl;
       document.getElementById("footerWhatsappBtn").href = mainWaUrl;
 
-      var navProBtn = document.getElementById("navProBtn");
-      if (navProBtn && SITE_CONFIG.proVersionUrl) {
-        navProBtn.href = SITE_CONFIG.proVersionUrl;
+      document.querySelectorAll("[data-free-site]").forEach(function(el) { el.addEventListener("click", openFreeSiteModal); });
+      document.querySelectorAll("[data-fs-close]").forEach(function(el) { el.addEventListener("click", closeFreeSiteModal); });
+      var moreLink = document.getElementById("freeSiteMoreLink");
+      if (moreLink) {
+        moreLink.href = FREE_SITE.infoUrl;
+        moreLink.addEventListener("click", function(e) { if (FREE_SITE.infoUrl === "#") { e.preventDefault(); } });
       }
 
       var adSection = document.getElementById("adBannerSection");
@@ -2139,6 +2254,7 @@
 
       document.addEventListener("keydown", function(e) {
         if (e.key === "Escape") {
+          if (closeFreeSiteModal()) { return; }
           if (APP_STATE.mobileMenuOpen) setMobileMenuState(false);
           else if (APP_STATE.currentView !== "home") closeSubView();
         }
@@ -2298,10 +2414,10 @@
                     '<span class="product-price">' + formatPrice(prod.price) + '</span>' +
                   '</div>' +
                   '<div class="product-actions-stack">' +
-                    '<a href="' + escapeHTML(waOrderHref) + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:42px;">' +
+                    (SITE_CONFIG.whatsapp.orderEnabled ? '<a href="' + escapeHTML(waOrderHref) + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:42px;">' +
                       '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.477 1.332 4.992L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.914 9.914 0 0 0 19.08 4.92 9.914 9.914 0 0 0 12.031 2zm5.822 14.129c-.246.695-1.434 1.328-1.992 1.414-.512.078-1.156.113-1.867-.113-.434-.137-.988-.32-1.703-.629-2.996-1.293-4.953-4.316-5.102-4.516-.148-.199-1.219-1.621-1.219-3.094 0-1.473.77-2.195 1.043-2.496.273-.301.598-.375.797-.375.199 0 .398.004.574.012.184.008.43-.07.672.512.246.598.844 2.062.918 2.211.074.148.125.324.023.523-.098.199-.148.324-.297.496-.148.176-.312.391-.445.523-.148.148-.305.309-.133.605.176.301.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.414 1.488.301.148.477.125.652-.074.176-.199.746-.871.945-1.172.199-.301.398-.25.672-.148.273.098 1.742.82 2.043.969.301.148.5.223.574.348.074.125.074.723-.172 1.418z"/></svg>' +
-                      '<span>Commander sur WhatsApp</span>' +
-                    '</a>' +
+                      '<span>' + escapeHTML(SITE_CONFIG.whatsapp.orderLabel || "Commander sur WhatsApp") + '</span>' +
+                    '</a>' : '') +
                     '<a href="' + escapeHTML(waShareHref) + '" target="_blank" rel="noopener noreferrer" title="Partager ce produit à un proche sur WhatsApp" class="btn-whatsapp-outline" style="width:100%;">' +
                       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
                       '<span>Partager sur WhatsApp</span>' +
@@ -2443,10 +2559,10 @@
               '<div class="wc-single-price">' + formatPrice(product.price) + '</div>' +
               '<div class="wc-full-description">' + escapeHTML(product.fullDesc) + '</div>' +
               '<div class="product-actions-stack">' +
-                '<a href="' + escapeHTML(waOrderHref) + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:46px; font-size:0.95rem;">' +
+                (SITE_CONFIG.whatsapp.orderEnabled ? '<a href="' + escapeHTML(waOrderHref) + '" target="_blank" rel="noopener noreferrer" title="Commander directement vers le compte WhatsApp principal de la marque" class="btn-whatsapp" style="width:100%; min-height:46px; font-size:0.95rem;">' +
                   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.477 1.332 4.992L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.914 9.914 0 0 0 19.08 4.92 9.914 9.914 0 0 0 12.031 2zm5.822 14.129c-.246.695-1.434 1.328-1.992 1.414-.512.078-1.156.113-1.867-.113-.434-.137-.988-.32-1.703-.629-2.996-1.293-4.953-4.316-5.102-4.516-.148-.199-1.219-1.621-1.219-3.094 0-1.473.77-2.195 1.043-2.496.273-.301.598-.375.797-.375.199 0 .398.004.574.012.184.008.43-.07.672.512.246.598.844 2.062.918 2.211.074.148.125.324.023.523-.098.199-.148.324-.297.496-.148.176-.312.391-.445.523-.148.148-.305.309-.133.605.176.301.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.414 1.488.301.148.477.125.652-.074.176-.199.746-.871.945-1.172.199-.301.398-.25.672-.148.273.098 1.742.82 2.043.969.301.148.5.223.574.348.074.125.074.723-.172 1.418z"/></svg>' +
-                  '<span>Commander sur WhatsApp</span>' +
-                '</a>' +
+                  '<span>' + escapeHTML(SITE_CONFIG.whatsapp.orderLabel || "Commander sur WhatsApp") + '</span>' +
+                '</a>' : '') +
                 '<a href="' + escapeHTML(waShareHref) + '" target="_blank" rel="noopener noreferrer" title="Partager ce produit à un proche sur WhatsApp" class="btn-whatsapp-outline" style="width:100%; min-height:42px; font-size:0.9rem;">' +
                   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
                   '<span>Partager sur WhatsApp</span>' +
@@ -2540,7 +2656,8 @@
      * Toutes les valeurs sont nettoyées : le fichier est alimenté par un formulaire public.
      * =========================================================================
      */
-    var SHOP_LIMITS = { slides: 2, categories: 3, products: 10, contents: 6 };
+    var SHOP_LIMITS = { slides: 6, categories: 3, products: 12, contents: 6 };
+    SITE_CONFIG.whatsapp = SITE_CONFIG.whatsapp || { orderEnabled: true, orderLabel: "Commander sur WhatsApp", orderIntro: "Bonjour, je souhaite commander ce produit :" };
 
     /* Contenus intégrés : seules les plateformes de la liste blanche sont acceptées (aucun code libre). */
 function toEmbed(input) {
@@ -2626,6 +2743,14 @@ function toEmbed(input) {
       brand.whatsappPhone = wa.length >= 8 ? wa : String(brand.phone).replace(/\D/g, "");
       brand.email = cleanText(b.email, 120) || brand.email;
       brand.profileImage = cleanImageUrl(b.profileImage) || PLACEHOLDER_AVATAR;
+      brand.website = cleanLink(b.website, false);
+      brand.profileLink = cleanLink(b.profileLink, false);
+      var w = data.whatsapp && typeof data.whatsapp === "object" ? data.whatsapp : {};
+      SITE_CONFIG.whatsapp = {
+        orderEnabled: w.orderEnabled !== false,
+        orderLabel: cleanText(w.orderLabel, 40) || "Commander sur WhatsApp",
+        orderIntro: cleanText(w.orderIntro, 160) || "Bonjour, je souhaite commander ce produit :"
+      };
 
       var socials = data.socials || {};
       SITE_CONFIG.socials.forEach(function(s) {
