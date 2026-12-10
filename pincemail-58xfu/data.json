@@ -66,7 +66,11 @@
   "reviews": {
     "url": "https://www.google.com/maps/place/Webiconographie/@16.2644652,-61.5085375,1052m/data=!3m1!1e3!4m18!1m9!3m8!1s0x8c13489bbbe530ef:0x249f17f4e012699f!2sWebiconographie!8m2!3d16.2644601!4d-61.5059626!9m1!1b1!16s%2Fg%2F11cs5tx3_f!3m7!1s0x8c13489bbbe530ef:0x249f17f4e012699f!8m2!3d16.2644601!4d-61.5059626!9m1!1b1!16s%2Fg%2F11cs5tx3_f?entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D"
   },
-  "updatedAt": "2026-12-10T17:37:07.138Z",
+  "newsletter": {
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe94YTsIOsoye-ibkV-ErrTKxSinFBLUYwEbNvOmWKJKjNkpw/viewform?embedded=true",
+    "height": 553
+  },
+  "updatedAt": "2026-12-10T19:10:14.533Z",
   "contents": [
     {
       "title": "TikTok",
